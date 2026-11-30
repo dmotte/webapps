@@ -28,7 +28,7 @@ cat <<EOF >> "$out_html"
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
 
-    <title>Webapps</title>
+    <title>Directory listing for /</title>
 
     <style type="text/css">
       :root {
@@ -54,11 +54,18 @@ cat <<EOF >> "$out_html"
         text-decoration: underline;
         cursor: pointer;
       }
+
+      .text-minor {
+        font-size: 14px;
+        color: #888;
+      }
     </style>
   </head>
 
   <body>
-    <h1>Webapps</h1>
+    <h1>Directory listing for /</h1>
+
+    <hr />
 
     <ul>
 EOF
@@ -66,13 +73,15 @@ EOF
 while IFS= read -r dir || [ -n "$dir" ]; do
     name=${dir##*/}
 
-    echo "      <li><a href=\"$dir/\">$name</a></li>"
+    echo "      <li>&#x1F4C1; <a href=\"$dir/\">$name</a></li>"
 done < <(printf '%s' "$dirs") >> "$out_html"
 
 cat <<EOF >> "$out_html"
     </ul>
 
-    <p style="margin-top: 30px; font-size: 0.9em">
+    <hr />
+
+    <p class="text-minor">
       Note: this page was <b>automatically generated</b> by a
       <a
         href="https://github.com/dmotte/webapps/blob/main/cicd.sh"
