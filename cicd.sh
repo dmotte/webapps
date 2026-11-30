@@ -1,0 +1,97 @@
+#!/bin/bash
+
+set -e
+
+# This script should be run automatically by the CI/CD
+
+cd "$(dirname "$0")"
+
+readonly webapps_dir=${1:?} out_html=${2:?}
+
+################################################################################
+
+dirs=$(find "$webapps_dir" -mindepth 2 -maxdepth 2 \
+    -type f -name 'index.html' -printf '%h\n')
+
+################################################################################
+
+echo "Generating $out_html"
+
+:> "$out_html" # Empty file
+
+# shellcheck disable=SC2129
+cat <<EOF >> "$out_html"
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+
+    <title>Webapps</title>
+
+    <style type="text/css">
+      :root {
+        color-scheme: light dark;
+
+        --link: #06f;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --link: #8bf;
+        }
+      }
+
+      body,
+      td,
+      th {
+        font-family: sans-serif;
+      }
+
+      a {
+        color: var(--link);
+        text-decoration: underline;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1>Webapps</h1>
+
+    <ul>
+EOF
+
+while IFS= read -r dir || [ -n "$dir" ]; do
+    name=${dir##*/}
+
+    echo "      <li><a href=\"$dir/\">$name</a></li>"
+done < <(printf '%s' "$dirs") >> "$out_html"
+
+cat <<EOF >> "$out_html"
+    </ul>
+
+    <p style="margin-top: 30px; font-size: 0.9em">
+      Note: this page was <b>automatically generated</b> by a
+      <a
+        href="https://github.com/dmotte/webapps/blob/main/cicd.sh"
+        target="_blank"
+        ><b>custom script</b></a
+      >.
+    </p>
+  </body>
+</html>
+EOF
+
+echo "Formatting $out_html"
+
+npx prettier -w "$out_html"
+
+################################################################################
+
+[ -z "$(git status -s)" ] || {
+    echo 'There are some uncommitted changes' >&2
+    git diff
+    exit 1
+}
