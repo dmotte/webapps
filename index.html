@@ -1,0 +1,44 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+
+    <title>dmotte's webapps</title>
+
+    <style type="text/css">
+      :root {
+        color-scheme: light dark;
+
+        --link: #06f;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --link: #8bf;
+        }
+      }
+
+      body,
+      td,
+      th {
+        font-family: sans-serif;
+      }
+
+      a {
+        color: var(--link);
+        text-decoration: underline;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1>Webapps</h1>
+
+    <ul>
+      <li><a href="textarea/index.html">textarea</a></li>
+    </ul>
+  </body>
+</html>
