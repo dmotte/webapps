@@ -1,0 +1,106 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+
+    <title>Textarea</title>
+
+    <style type="text/css">
+      :root {
+        color-scheme: light dark;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+
+        overflow: hidden; /* Prevent double scrollbars */
+      }
+
+      body,
+      td,
+      th {
+        font-family: sans-serif;
+      }
+
+      #txtMain {
+        width: 100%;
+        height: 100%;
+        /* Include padding/border within the 100% calculation */
+        box-sizing: border-box;
+
+        border: none;
+        outline: none;
+
+        padding: 10px;
+
+        resize: none; /* Disable manual resizing grabber */
+      }
+    </style>
+
+    <script type="module">
+      class App {
+        static showModalMsg(msg = "") {
+          const dialogMsg = document.getElementById("dialogMsg");
+
+          if (msg === "") {
+            dialogMsg.close();
+            return;
+          }
+
+          dialogMsg.textContent = msg;
+          dialogMsg.showModal();
+        }
+
+        ////////////////////////////////////////////////////////////////////////
+
+        static body_onload() {
+          window.addEventListener("error", (event) => {
+            this.showModalMsg(`ERROR: ${event.error}`);
+          });
+
+          window.addEventListener("unhandledrejection", (event) => {
+            this.showModalMsg(`ERROR: ${event.reason}`);
+          });
+
+          // Show the page body only when loaded, to prevent
+          // the user from interacting early
+          document.body.hidden = false;
+        }
+
+        static body_onkeydown(event) {
+          if (
+            (event.ctrlKey || event.metaKey) &&
+            event.key.toLowerCase() === "s"
+          ) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }
+
+        static body_onbeforeunload() {
+          const txtMain = document.getElementById("txtMain");
+
+          if (txtMain.value !== "") event.preventDefault();
+        }
+      }
+
+      window.App = App;
+    </script>
+  </head>
+
+  <body
+    hidden
+    onload="App.body_onload()"
+    onkeydown="App.body_onkeydown(event)"
+    onbeforeunload="App.body_onbeforeunload()"
+  >
+    <textarea id="txtMain" autofocus></textarea>
+
+    <dialog id="dialogMsg" closedby="none"></dialog>
+  </body>
+</html>
