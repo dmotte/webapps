@@ -12,6 +12,7 @@ readonly webapps_dir=${1:?} out_html=${2:?}
 
 dirs=$(find "$webapps_dir" -mindepth 2 -maxdepth 2 \
     -type f -name 'index.html' -printf '%h\n')
+dirs=$(printf '%s' "$dirs" | LC_ALL=C sort)
 
 ################################################################################
 
